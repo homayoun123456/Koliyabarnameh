@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Models\Message;
 use App\Services\Messaging\Contracts\SmsDriver;
+use App\Services\Messaging\MessageSendException;
 use App\Services\Messaging\SmsSendException;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -39,19 +40,26 @@ class SendMessageJob implements ShouldQueue
         $contact = $message->contact()->withoutGlobalScopes()->first();
 
         try {
-            $result = match ($message->channel) {
-                'sms' => $sms->send($contact->phone, $message->body),
-                // فازهای بعد: email, whatsapp, push
-                default => ['provider_message_id' => null],
+            // فاز ۵ — کانال‌ها: sms با درایور اختصاصی، بقیه با ChannelDriver ثبت‌شده
+            [$result, $provider] = match ($message->channel) {
+                'sms' => [$sms->send($contact->phone, $message->body), $sms->name()],
+                'email', 'whatsapp', 'push' => (function () use ($contact, $message): array {
+                    /** @var \App\Services\Messaging\Contracts\ChannelDriver $driver */
+                    $driver = app("messaging.channel.{$message->channel}");
+
+                    return [$driver->send($contact, $message), $driver->name()];
+                })(),
+                // inapp: در DB می‌ماند و اپ/پنل آن را می‌خواند
+                default => [['provider_message_id' => null], $message->channel],
             };
 
             $message->update([
                 'status' => 'sent',
-                'provider' => $message->channel === 'sms' ? $sms->name() : $message->channel,
+                'provider' => $provider,
                 'provider_message_id' => $result['provider_message_id'],
                 'sent_at' => now(),
             ]);
-        } catch (SmsSendException $e) {
+        } catch (SmsSendException|MessageSendException $e) {
             $message->increment('retry_count');
             $message->update(['failed_reason' => $e->getMessage()]);
 

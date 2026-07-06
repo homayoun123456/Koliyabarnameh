@@ -32,6 +32,22 @@ class AppServiceProvider extends ServiceProvider
                 default => new \App\Services\Messaging\Drivers\LogDriver(),
             },
         );
+
+        // فاز ۵ — درایور کانال‌های غیرپیامکی (email/whatsapp/push) به تفکیک کانال
+        $this->app->bind('messaging.channel.email', fn () => match (config('messaging.email_driver')) {
+            'mail' => new \App\Services\Messaging\Drivers\EmailDriver(),
+            default => new \App\Services\Messaging\Drivers\LogChannelDriver('email'),
+        });
+
+        $this->app->bind('messaging.channel.whatsapp', fn () => match (config('messaging.whatsapp.driver')) {
+            'meta' => new \App\Services\Messaging\Drivers\MetaWhatsappDriver(),
+            default => new \App\Services\Messaging\Drivers\LogChannelDriver('whatsapp'),
+        });
+
+        $this->app->bind('messaging.channel.push', fn () => match (config('messaging.push.driver')) {
+            'fcm' => new \App\Services\Messaging\Drivers\FcmPushDriver(),
+            default => new \App\Services\Messaging\Drivers\LogChannelDriver('push'),
+        });
     }
 
     public function boot(): void
