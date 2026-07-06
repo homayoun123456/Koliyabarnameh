@@ -29,9 +29,16 @@ class NotifyOnDailyUrineKpiMissed implements ShouldQueue
             return;
         }
 
-        $this->dispatcher->sendTemplate($contact, 'low_urine_warning', 'sms', [
-            'volume_ml' => $s->urine_output_total_ml,
-            'target_ml' => $s->urine_output_target_ml,
-        ]);
+        try {
+            $this->dispatcher->sendTemplate($contact, 'low_urine_warning', 'sms', [
+                'volume_ml' => $s->urine_output_total_ml,
+                'target_ml' => $s->urine_output_target_ml,
+            ]);
+        } catch (\DomainException $e) {
+            // نبود قالب پیام نباید محاسبه KPI (هسته) را بشکند — فقط لاگ
+            logger()->warning('kpi missed notification skipped: ' . $e->getMessage(), [
+                'snapshot_id' => $s->id,
+            ]);
+        }
     }
 }

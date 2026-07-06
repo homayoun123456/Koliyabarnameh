@@ -66,6 +66,13 @@ class ContactResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('type')->label('نوع'),
                 Tables\Filters\SelectFilter::make('locale')->label('زبان'),
+            ])
+            ->actions([
+                Tables\Actions\Action::make('kpi')
+                    ->label('داشبورد KPI')
+                    ->icon('heroicon-o-chart-bar')
+                    ->url(fn (Contact $record) => static::getUrl('kpi', ['record' => $record])),
+                Tables\Actions\EditAction::make(),
             ]);
     }
 
@@ -75,6 +82,7 @@ class ContactResource extends Resource
             'index' => ContactResource\Pages\ListContacts::route('/'),
             'create' => ContactResource\Pages\CreateContact::route('/create'),
             'edit' => ContactResource\Pages\EditContact::route('/{record}/edit'),
+            'kpi' => ContactResource\Pages\ContactKpi::route('/{record}/kpi'),
         ];
     }
 }
