@@ -35,4 +35,9 @@ class CarePlan extends Model
     {
         return $this->hasOne(PatientWakeWindow::class);
     }
+
+    public function stonePassageReports(): HasMany
+    {
+        return $this->hasMany(StonePassageReport::class);
+    }
 }

@@ -13,5 +13,13 @@ class DailyKpiSnapshot extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['kpi_date' => 'date', 'urine_output_achieved' => 'bool'];
+    // ذخیره به‌صورت Y-m-d خالص تا مقایسه برابری روی sqlite (تست) و pg (تولید) یکسان باشد
+    protected $casts = ['kpi_date' => 'date:Y-m-d', 'urine_output_achieved' => 'bool'];
+
+    protected function kpiDate(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::make(
+            set: fn ($value) => \Carbon\CarbonImmutable::parse($value)->format('Y-m-d'),
+        );
+    }
 }
