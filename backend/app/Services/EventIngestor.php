@@ -73,6 +73,15 @@ class EventIngestor
 
     private function upsertContact(int $tenantId, array $c): Contact
     {
+        // ۰) identity داخلی: provider=internal با external_id=contact_N مستقیم resolve می‌شود
+        //    (رویدادهای سیستمی مثل confirm رزرو — نباید contact تکراری بسازد)
+        if (($c['provider'] ?? null) === 'internal'
+            && str_starts_with((string) ($c['external_id'] ?? ''), 'contact_')) {
+            return Contact::withoutGlobalScopes()
+                ->where('tenant_id', $tenantId)
+                ->findOrFail((int) substr((string) $c['external_id'], strlen('contact_')));
+        }
+
         // ۱) با identity خارجی (woocommerce order customer, wordpress user, app uuid)
         if (! empty($c['provider']) && ! empty($c['external_id'])) {
             $identity = ContactIdentity::withoutGlobalScopes()

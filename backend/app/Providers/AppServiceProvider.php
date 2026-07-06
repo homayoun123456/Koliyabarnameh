@@ -53,6 +53,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // فاز ۱۶ — HTTPS اجباری در production (پشت reverse proxy)
+        if ($this->app->environment('production')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         // فاز ۳ — super_admin از همه Gateها عبور می‌کند
         Gate::before(fn ($user) => ($user->is_super_admin ?? false) ? true : null);
 

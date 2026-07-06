@@ -22,9 +22,9 @@ class IntradayUrineCheckJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public string $queue = 'kpi';
-
-    public function __construct(public int $tenantId) {}
+    public function __construct(public int $tenantId) {
+        $this->onQueue('kpi');
+    }
 
     public function handle(UrineKpiCalculator $calculator, MessageDispatcher $dispatcher): void
     {
