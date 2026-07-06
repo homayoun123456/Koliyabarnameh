@@ -16,6 +16,10 @@ Route::middleware([ResolveTenantFromApiKey::class])->prefix('v1')->group(functio
     Route::post('/appointments/{appointment}/confirm', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'confirm']);
     Route::post('/appointments/{appointment}/cancel', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'cancel']);
 
+    // فاز ۸ — برنامه مراقبت: pull occurrenceهای روز + پاسخ taskها (sync آفلاین)
+    Route::get('/care-plans/current/occurrences', [\App\Http\Controllers\Api\V1\CarePlanOccurrenceController::class, 'index']);
+    Route::post('/care-task-responses', [\App\Http\Controllers\Api\V1\CareTaskResponseController::class, 'store']);
+
     // فاز ۹ — ثبت ادرار (تکی/batch برای sync آفلاین اپ)
     Route::post('/urine-logs', [\App\Http\Controllers\Api\V1\UrineLogController::class, 'store']);
 
