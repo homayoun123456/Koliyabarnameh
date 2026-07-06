@@ -31,11 +31,29 @@ class SurveyController extends Controller
 
         $request->update(['status' => 'opened']);
 
+        $locale = $this->applyContactLocale($request->contact->effectiveLocale());
+
         return view('public.survey', [
             'surveyRequest' => $request,
-            'locale' => $request->contact->effectiveLocale(),
-            // view چندزبانه با RTL/LTR بر اساس locale — فاز ۱۳
+            'locale' => $locale,
         ]);
+    }
+
+    /**
+     * زبان صفحه نظرسنجی = زبان بیمار (نه مرورگر بازدیدکننده)؛
+     * ?lang= همچنان برای override دستی معتبر است.
+     */
+    private function applyContactLocale(string $contactLocale): string
+    {
+        $locale = request()->query('lang', $contactLocale);
+        if (! in_array($locale, ['fa', 'tr', 'en', 'ar', 'tk'], true)) {
+            $locale = 'fa';
+        }
+
+        app()->setLocale($locale);
+        view()->share('dir', in_array($locale, ['fa', 'ar'], true) ? 'rtl' : 'ltr');
+
+        return $locale;
     }
 
     public function submit(Request $httpRequest, string $token, SentimentAnalyzer $analyzer)
@@ -46,6 +64,7 @@ class SurveyController extends Controller
             ->firstOrFail();
 
         app()->instance('currentTenantId', $surveyRequest->tenant_id);
+        $this->applyContactLocale($surveyRequest->contact->effectiveLocale());
 
         $data = $httpRequest->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
