@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -35,6 +36,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // فاز ۳ — super_admin از همه Gateها عبور می‌کند
+        Gate::before(fn ($user) => ($user->is_super_admin ?? false) ? true : null);
+
         // فاز ۱۶ — rate limit ورودی‌های عمومی
         RateLimiter::for('api', function (Request $request) {
             $key = $request->attributes->get('api_key')?->id

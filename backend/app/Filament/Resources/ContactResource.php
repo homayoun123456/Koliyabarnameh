@@ -17,6 +17,10 @@ use Filament\Tables\Table;
  */
 class ContactResource extends Resource
 {
+    use \App\Filament\Concerns\HasPanelPermission;
+
+    protected static string $panelPermission = 'manage_contacts';
+
     protected static ?string $model = Contact::class;
     protected static ?string $navigationIcon = 'heroicon-o-users';
     protected static ?string $modelLabel = 'بیمار/مخاطب';

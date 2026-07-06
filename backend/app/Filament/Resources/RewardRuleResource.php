@@ -19,6 +19,10 @@ use Filament\Tables\Table;
  */
 class RewardRuleResource extends Resource
 {
+    use \App\Filament\Concerns\HasPanelPermission;
+
+    protected static string $panelPermission = 'manage_rewards';
+
     protected static ?string $model = RewardRule::class;
     protected static ?string $navigationIcon = 'heroicon-o-gift';
     protected static ?string $navigationGroup = 'Referral و پاداش';
