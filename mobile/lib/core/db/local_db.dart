@@ -41,7 +41,7 @@ class LocalUrineLogs extends Table {
 /// Outbox عمومی — هر عمل کاربر که باید به سرور برسد (پاسخ task، علائم، عکس سنگ)
 class Outbox extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get endpoint => text()(); // مثلاً /api/v1/care-task-responses
+  TextColumn get endpoint => text()(); // مثلاً /api/v1/app/care-task-responses
   TextColumn get payloadJson => text()();
   IntColumn get attempts => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -50,6 +50,9 @@ class Outbox extends Table {
 @DriftDatabase(tables: [LocalTaskOccurrences, LocalUrineLogs, Outbox])
 class LocalDb extends _$LocalDb {
   LocalDb() : super(_open());
+
+  /// برای تست‌ها: دیتابیس in-memory
+  LocalDb.withExecutor(super.executor);
 
   @override
   int get schemaVersion => 1;
@@ -70,6 +73,54 @@ class LocalDb extends _$LocalDb {
   Future<void> markUrineSynced(List<String> uuids) =>
       (update(localUrineLogs)..where((t) => t.clientUuid.isIn(uuids)))
           .write(const LocalUrineLogsCompanion(synced: Value(true)));
+
+  /// استریم taskهای امروز برای TaskListScreen (کار می‌کند حتی آفلاین)
+  Stream<List<LocalTaskOccurrence>> watchTodayOccurrences() {
+    final now = DateTime.now();
+    final dayStart = DateTime(now.year, now.month, now.day);
+    final dayEnd = dayStart.add(const Duration(days: 1));
+
+    return (select(localTaskOccurrences)
+          ..where((t) =>
+              t.dueAt.isBiggerOrEqualValue(dayStart) &
+              t.dueAt.isSmallerThanValue(dayEnd))
+          ..orderBy([(t) => OrderingTerm.asc(t.dueAt)]))
+        .watch();
+  }
+
+  /// upsert occurrenceهای دریافتی از سرور — وضعیت done محلیِ ارسال‌نشده حفظ می‌شود
+  Future<void> upsertOccurrences(List<LocalTaskOccurrencesCompanion> rows) async {
+    await batch((b) {
+      for (final row in rows) {
+        b.insert(localTaskOccurrences, row,
+            onConflict: DoUpdate(
+              (old) => LocalTaskOccurrencesCompanion(
+                taskType: row.taskType,
+                title: row.title,
+                instructions: row.instructions,
+                dueAt: row.dueAt,
+                // فقط اگر تغییر محلی pending نداریم، status سرور را بپذیر
+                status: row.status,
+              ),
+              where: (old) => old.synced.equals(true),
+            ));
+      }
+    });
+  }
+
+  /// «انجام شد» محلی — تا sync بعدی synced=false می‌ماند
+  Future<void> markOccurrenceDoneLocally(int id) =>
+      (update(localTaskOccurrences)..where((t) => t.id.equals(id))).write(
+        const LocalTaskOccurrencesCompanion(
+          status: Value('done'),
+          synced: Value(false),
+        ),
+      );
+
+  Future<void> markOccurrenceSynced(int id) =>
+      (update(localTaskOccurrences)..where((t) => t.id.equals(id))).write(
+        const LocalTaskOccurrencesCompanion(synced: Value(true)),
+      );
 }
 
 LazyDatabase _open() => LazyDatabase(() async {

@@ -3,10 +3,12 @@ import 'dart:convert';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../db/local_db.dart';
+import '../notifications/local_notifier.dart';
 
 final localDbProvider = Provider<LocalDb>((ref) => LocalDb());
 final syncEngineProvider = Provider<SyncEngine>(
@@ -34,7 +36,7 @@ class SyncEngine {
   }
 
   Future<void> syncAll() async {
-    if (_syncing) return;
+    if (_syncing || !_api.isLoggedIn) return;
     _syncing = true;
     try {
       await _pushUrineLogs();
@@ -51,8 +53,7 @@ class SyncEngine {
     final pending = await _db.unsyncedUrineLogs();
     if (pending.isEmpty) return;
 
-    final response = await _api.post('/api/v1/urine-logs', data: {
-      'contact_id': _api.contactId,
+    final response = await _api.post('/api/v1/app/urine-logs', data: {
       'logs': pending
           .map((l) => {
                 'client_uuid': l.clientUuid,
@@ -78,20 +79,70 @@ class SyncEngine {
     final items = await _db.select(_db.outbox).get();
     for (final item in items) {
       try {
-        await _api.post(item.endpoint, data: jsonDecode(item.payloadJson));
-        await (_db.delete(_db.outbox)
-              ..where((t) => t.id.equals(item.id)))
-            .go();
-      } on DioException {
-        break; // ترتیب حفظ شود؛ در sync بعدی ادامه می‌دهیم
+        final payload = jsonDecode(item.payloadJson) as Map<String, dynamic>;
+
+        if (payload['_type'] == 'multipart') {
+          // عکس سنگ: فایل + فیلدها به‌صورت FormData
+          final fields = Map<String, dynamic>.from(payload['fields'] as Map);
+          final form = FormData.fromMap({
+            ...fields,
+            'image': await MultipartFile.fromFile(payload['file_path'] as String),
+          });
+          await _api.post(item.endpoint, data: form);
+        } else {
+          await _api.post(item.endpoint, data: payload);
+
+          // پاسخ task ارسال شد → occurrence محلی synced
+          if (item.endpoint == '/api/v1/app/care-task-responses') {
+            for (final r in (payload['responses'] as List)) {
+              await _db.markOccurrenceSynced(r['occurrence_id'] as int);
+            }
+          }
+        }
+
+        await (_db.delete(_db.outbox)..where((t) => t.id.equals(item.id))).go();
+      } on DioException catch (e) {
+        final status = e.response?.statusCode ?? 0;
+        if (status >= 400 && status < 500 && status != 401 && status != 429) {
+          // خطای دائمی سمت داده (مثلاً validation) — دور انداختن تا صف قفل نشود
+          await (_db.delete(_db.outbox)..where((t) => t.id.equals(item.id))).go();
+          continue;
+        }
+        break; // خطای شبکه/سرور: ترتیب حفظ شود؛ در sync بعدی ادامه می‌دهیم
       }
     }
   }
 
-  /// دریافت occurrenceهای امروز/فردا و زمان‌بندی نوتیفیکیشن محلی برای هرکدام
+  /// دریافت occurrenceهای امروز و زمان‌بندی نوتیفیکیشن محلی برای هرکدام
   Future<void> _pullTodayOccurrences() async {
-    // GET /api/v1/care-plans/current/occurrences → upsert در LocalTaskOccurrences
-    // سپس LocalNotifier.scheduleFor(occurrences)
-    // (endpoint سمت سرور در فاز تکمیلی پاسخ taskها اضافه می‌شود)
+    final response = await _api.get('/api/v1/app/occurrences');
+    final data = response.data as Map<String, dynamic>;
+    final occurrences = (data['occurrences'] as List?) ?? [];
+    if (occurrences.isEmpty) return;
+
+    await _db.upsertOccurrences([
+      for (final o in occurrences)
+        LocalTaskOccurrencesCompanion.insert(
+          id: o['id'] as int,
+          taskType: o['task_type'] as String,
+          title: o['title'] as String,
+          instructions: Value(o['instructions'] as String?),
+          dueAt: DateTime.parse(o['due_at'] as String).toLocal(),
+          status: Value(o['status'] as String),
+          synced: const Value(true),
+        ),
+    ]);
+
+    // یادآور محلی برای هر task هنوز-انجام‌نشده آینده
+    for (final o in occurrences) {
+      if (o['status'] == 'pending') {
+        await LocalNotifier.schedule(
+          id: o['id'] as int,
+          title: o['title'] as String,
+          body: (o['instructions'] as String?) ?? '',
+          at: DateTime.parse(o['due_at'] as String).toLocal(),
+        );
+      }
+    }
   }
 }

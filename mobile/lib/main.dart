@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/api/api_client.dart';
 import 'core/notifications/local_notifier.dart';
 import 'core/sync/sync_engine.dart';
+import 'features/auth/login_screen.dart';
 import 'features/tasks/task_list_screen.dart';
 import 'l10n/app_localizations.dart';
 
@@ -14,11 +17,26 @@ import 'l10n/app_localizations.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LocalNotifier.init();
-  runApp(const ProviderScope(child: CarePathApp()));
+
+  // بازیابی نشست و زبان ذخیره‌شده قبل از رندر
+  final api = ApiClient();
+  await api.restoreSession();
+  final prefs = await SharedPreferences.getInstance();
+  final savedLocale = prefs.getString('locale') ?? 'fa';
+
+  runApp(ProviderScope(
+    overrides: [
+      apiClientProvider.overrideWithValue(api),
+      localeProvider.overrideWith((ref) => LocaleController(Locale(savedLocale))),
+    ],
+    child: CarePathApp(loggedIn: api.isLoggedIn),
+  ));
 }
 
 class CarePathApp extends ConsumerWidget {
-  const CarePathApp({super.key});
+  const CarePathApp({super.key, required this.loggedIn});
+
+  final bool loggedIn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,10 +66,22 @@ class CarePathApp extends ConsumerWidget {
         useMaterial3: true,
         fontFamily: 'Vazirmatn',
       ),
-      home: const TaskListScreen(),
+      home: loggedIn ? const TaskListScreen() : const LoginScreen(),
     );
   }
 }
 
-/// زبان کاربر — از پروفایل سرور یا انتخاب دستی؛ پیش‌فرض fa
-final localeProvider = StateProvider<Locale>((ref) => const Locale('fa'));
+/// زبان کاربر — انتخاب دستی، ماندگار در shared_preferences؛ پیش‌فرض fa
+class LocaleController extends StateNotifier<Locale> {
+  LocaleController(super.initial);
+
+  Future<void> setLocale(Locale locale) async {
+    state = locale;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('locale', locale.languageCode);
+  }
+}
+
+final localeProvider = StateNotifierProvider<LocaleController, Locale>(
+  (ref) => LocaleController(const Locale('fa')),
+);
