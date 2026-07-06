@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DailyCapacityLimit extends Model
 {
@@ -14,4 +15,9 @@ class DailyCapacityLimit extends Model
     protected $guarded = [];
 
     protected $casts = ['effective_from' => 'date', 'effective_to' => 'date'];
+
+    public function doctor(): BelongsTo
+    {
+        return $this->belongsTo(Doctor::class);
+    }
 }

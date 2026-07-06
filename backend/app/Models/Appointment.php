@@ -8,6 +8,7 @@ use App\Enums\AppointmentStatus;
 use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Appointment extends Model
 {
@@ -19,6 +20,8 @@ class Appointment extends Model
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
         'hold_expires_at' => 'datetime',
+        'reminded_24h' => 'bool',
+        'reminded_2h' => 'bool',
         'status' => AppointmentStatus::class,
     ];
 
@@ -30,5 +33,20 @@ class Appointment extends Model
                 $q->where('status', '!=', AppointmentStatus::Held->value)
                     ->orWhere('hold_expires_at', '>', now());
             });
+    }
+
+    public function doctor(): BelongsTo
+    {
+        return $this->belongsTo(Doctor::class);
+    }
+
+    public function contact(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class);
+    }
+
+    public function visitType(): BelongsTo
+    {
+        return $this->belongsTo(VisitType::class);
     }
 }

@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VisitType extends Model
 {
@@ -14,4 +15,9 @@ class VisitType extends Model
     protected $guarded = [];
 
     protected $casts = ['is_active' => 'bool'];
+
+    public function doctor(): BelongsTo
+    {
+        return $this->belongsTo(Doctor::class);
+    }
 }

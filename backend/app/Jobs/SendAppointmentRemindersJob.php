@@ -14,8 +14,8 @@ use Illuminate\Queue\SerializesModels;
 
 /**
  * Cron هر ۱۵ دقیقه: یادآور ۲۴ ساعته و ۲ ساعته ویزیت به زبان بیمار.
- * از meta پیام برای جلوگیری از ارسال تکراری استفاده نمی‌کنیم؛
- * فلگ‌ها روی خود appointment (jsonb notes ساده نگه داشته شده؛ نسخه کامل: ستون‌های reminded_24h/2h)
+ * ضدتکرار: فلگ‌های reminded_24h / reminded_2h روی appointment؛
+ * پنجره جست‌وجو عمداً از فاصله cron بزرگ‌تر است تا اجرای عقب‌افتاده هم جا نماند.
  */
 class SendAppointmentRemindersJob implements ShouldQueue
 {
@@ -23,18 +23,30 @@ class SendAppointmentRemindersJob implements ShouldQueue
 
     public function handle(MessageDispatcher $dispatcher): void
     {
-        foreach ([24 => 'visit_reminder_24h', 2 => 'visit_reminder_2h'] as $hours => $templateKey) {
-            $windowStart = now()->addHours($hours);
-            $windowEnd = now()->addHours($hours)->addMinutes(15);
-
+        // پنجره‌ها جدا هستند: یادآور ۲۴h برای [۲h..۲۴h] آینده، یادآور ۲h برای [الان..۲h]
+        foreach ([
+            ['visit_reminder_24h', 'reminded_24h', now()->addHours(2), now()->addHours(24)],
+            ['visit_reminder_2h', 'reminded_2h', now(), now()->addHours(2)],
+        ] as [$templateKey, $flag, $from, $to]) {
             Appointment::withoutGlobalScopes()
                 ->whereIn('status', ['booked', 'confirmed'])
-                ->whereBetween('starts_at', [$windowStart, $windowEnd])
+                ->where($flag, false)
+                ->whereBetween('starts_at', [$from, $to])
                 ->with(['contact' => fn ($q) => $q->withoutGlobalScopes(), 'doctor' => fn ($q) => $q->withoutGlobalScopes()])
-                ->chunkById(100, function ($appointments) use ($dispatcher, $templateKey): void {
+                ->chunkById(100, function ($appointments) use ($dispatcher, $templateKey, $flag): void {
                     foreach ($appointments as $a) {
                         app()->instance('currentTenantId', $a->tenant_id);
                         $tz = $a->doctor->tenant->timezone ?? 'UTC';
+
+                        // اول فلگ ست می‌شود تا اجرای موازی پیام تکراری نفرستد
+                        $updated = Appointment::withoutGlobalScopes()
+                            ->whereKey($a->id)
+                            ->where($flag, false)
+                            ->update([$flag => true]);
+
+                        if ($updated === 0) {
+                            continue;
+                        }
 
                         $dispatcher->sendTemplate($a->contact, $templateKey, 'sms', [
                             'slot_time' => $a->starts_at->setTimezone($tz)->format('H:i'),

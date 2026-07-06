@@ -71,8 +71,11 @@ class AppointmentController extends Controller
         return response()->json(['status' => 'booked']);
     }
 
-    public function cancel(Appointment $appointment, EventIngestor $ingestor): JsonResponse
-    {
+    public function cancel(
+        Appointment $appointment,
+        EventIngestor $ingestor,
+        \App\Services\WaitlistOfferService $waitlist,
+    ): JsonResponse {
         $appointment->update(['status' => 'cancelled']);
 
         $ingestor->ingest($appointment->tenant_id, [
@@ -82,8 +85,12 @@ class AppointmentController extends Controller
             'payload' => ['appointment_id' => $appointment->id],
         ]);
 
-        // TODO: پیشنهاد اسلات آزادشده به اولین نفر منطبق در waitlist (فاز تکمیلی)
+        // فاز ۷ — پیشنهاد اسلات آزادشده به اولین نفر منطبق لیست انتظار
+        $offered = $waitlist->offerFreedSlot($appointment);
 
-        return response()->json(['status' => 'cancelled']);
+        return response()->json([
+            'status' => 'cancelled',
+            'waitlist_offered_to' => $offered?->contact_id,
+        ]);
     }
 }

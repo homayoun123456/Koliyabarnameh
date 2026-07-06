@@ -72,6 +72,14 @@ class MessageTemplateSeeder extends Seeder
                 'ar' => 'عزيزي {name}، ادعُ أصدقاءك بالرمز {code} واحصل على اشتراك هدية: {invite_link}',
                 'tk' => 'Hormatly {name}, {code} kody bilen dostlaryňyzy çagyryň we sowgat abuna gazanyň: {invite_link}',
             ],
+            // فاز ۷ — پیشنهاد اسلات آزادشده به لیست انتظار
+            'waitlist_slot_freed' => [
+                'fa' => '{name} عزیز، یک نوبت خالی نزد {doctor} در {slot_time} آزاد شد. برای رزرو سریع از اپ اقدام کنید؛ این پیشنهاد محدود است.',
+                'en' => 'Dear {name}, a slot with {doctor} at {slot_time} just opened up. Book quickly via the app; this offer is limited.',
+                'tr' => 'Sayın {name}, {doctor} ile {slot_time} için bir randevu boşaldı. Uygulamadan hızlıca rezervasyon yapın; bu teklif sınırlıdır.',
+                'ar' => 'عزيزي {name}، أصبح موعد متاحاً مع {doctor} في {slot_time}. احجز سريعاً عبر التطبيق؛ هذا العرض محدود.',
+                'tk' => 'Hormatly {name}, {doctor} bilen {slot_time} üçin bir orun boşady. Programma arkaly çalt ýazylyň; bu teklip çäklidir.',
+            ],
             // اطلاع پاداش
             'reward_granted' => [
                 'fa' => 'تبریک {name}! بابت «{event_label}» دعوت‌شده شما، {gift_days} روز اشتراک هدیه و {points} امتیاز دریافت کردید.',
