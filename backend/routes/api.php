@@ -27,6 +27,28 @@ Route::middleware([ResolveTenantFromApiKey::class])->prefix('v1')->group(functio
     Route::get('/contacts/{contact}/referral-code', [\App\Http\Controllers\Api\V1\ReferralCodeController::class, 'show']);
 });
 
+// فاز ۱۲ — احراز اپ بیمار: OTP با X-Api-Key (اپ per-clinic کانفیگ می‌شود)
+Route::middleware([ResolveTenantFromApiKey::class, 'throttle:otp'])->prefix('v1/app/otp')->group(function () {
+    Route::post('/request', [\App\Http\Controllers\Api\V1\App\AuthController::class, 'requestOtp']);
+    Route::post('/verify', [\App\Http\Controllers\Api\V1\App\AuthController::class, 'verifyOtp']);
+});
+
+// فاز ۱۲ — مسیرهای اپ بیمار با توکن Sanctum (contact-based)
+Route::middleware(['auth:sanctum', \App\Http\Middleware\SetTenantFromContactToken::class])
+    ->prefix('v1/app')->group(function () {
+        Route::get('/me', [\App\Http\Controllers\Api\V1\App\MeController::class, 'show']);
+        Route::get('/referral-code', [\App\Http\Controllers\Api\V1\App\MeController::class, 'referralCode']);
+        Route::post('/devices', [\App\Http\Controllers\Api\V1\App\MeController::class, 'updateDevice']);
+
+        // همان کنترلرهای v1 — contact از توکن استخراج می‌شود
+        Route::get('/occurrences', [\App\Http\Controllers\Api\V1\CarePlanOccurrenceController::class, 'index']);
+        Route::post('/care-task-responses', [\App\Http\Controllers\Api\V1\CareTaskResponseController::class, 'store']);
+        Route::post('/urine-logs', [\App\Http\Controllers\Api\V1\UrineLogController::class, 'store']);
+
+        Route::post('/stone-photos', [\App\Http\Controllers\Api\V1\App\StonePhotoController::class, 'store']);
+        Route::post('/symptom-reports', [\App\Http\Controllers\Api\V1\App\SymptomReportController::class, 'store']);
+    });
+
 // توجه: لندینگ دعوت /r/{slug} و نظرسنجی /s/{token} به routes/web.php منتقل شدند
 // (فرم Blade به session/CSRF نیاز دارد و لینک عمومی نباید پیشوند /api بگیرد)
 

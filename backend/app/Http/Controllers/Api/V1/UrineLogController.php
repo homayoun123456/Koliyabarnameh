@@ -22,8 +22,10 @@ class UrineLogController extends Controller
 {
     public function store(Request $request, EventIngestor $ingestor): JsonResponse
     {
+        $authContact = $request->user() instanceof \App\Models\Contact ? $request->user() : null;
+
         $data = $request->validate([
-            'contact_id' => ['required', 'exists:contacts,id'],
+            'contact_id' => [$authContact ? 'nullable' : 'required', 'exists:contacts,id'],
             'logs' => ['required', 'array', 'min:1', 'max:100'],
             'logs.*.client_uuid' => ['required', 'uuid'],
             'logs.*.logged_at' => ['required', 'date'],
@@ -36,8 +38,9 @@ class UrineLogController extends Controller
         ]);
 
         $tenantId = (int) app('currentTenantId');
+        $contactId = $authContact?->id ?? (int) $data['contact_id'];
 
-        $carePlan = CarePlan::where('contact_id', $data['contact_id'])
+        $carePlan = CarePlan::where('contact_id', $contactId)
             ->where('status', 'active')
             ->first();
 
@@ -47,7 +50,7 @@ class UrineLogController extends Controller
             $record = UrineLog::firstOrCreate(
                 ['tenant_id' => $tenantId, 'client_uuid' => $log['client_uuid']],
                 [
-                    'contact_id' => $data['contact_id'],
+                    'contact_id' => $contactId,
                     'care_plan_id' => $carePlan?->id,
                     'logged_at' => now()->parse($log['logged_at']),
                     'volume_ml' => $log['volume_ml'],

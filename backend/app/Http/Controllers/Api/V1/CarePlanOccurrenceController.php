@@ -21,13 +21,18 @@ class CarePlanOccurrenceController extends Controller
 {
     public function index(Request $request, OccurrenceGenerator $generator): JsonResponse
     {
+        // مسیرهای اپ (auth:sanctum) contact را از توکن می‌گیرند؛ مسیرهای API key از پارامتر
+        $authContact = $request->user() instanceof \App\Models\Contact ? $request->user() : null;
+
         $data = $request->validate([
-            'contact_id' => ['required', 'exists:contacts,id'],
+            'contact_id' => [$authContact ? 'nullable' : 'required', 'exists:contacts,id'],
             'date' => ['nullable', 'date_format:Y-m-d'],
         ]);
 
+        $contactId = $authContact?->id ?? (int) $data['contact_id'];
+
         $plan = CarePlan::with(['tenant', 'wakeWindow'])
-            ->where('contact_id', $data['contact_id'])
+            ->where('contact_id', $contactId)
             ->where('status', 'active')
             ->first();
 

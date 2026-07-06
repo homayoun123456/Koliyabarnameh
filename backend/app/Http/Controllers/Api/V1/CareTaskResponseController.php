@@ -24,8 +24,10 @@ class CareTaskResponseController extends Controller
 {
     public function store(Request $request, OccurrenceGenerator $generator): JsonResponse
     {
+        $authContact = $request->user() instanceof \App\Models\Contact ? $request->user() : null;
+
         $data = $request->validate([
-            'contact_id' => ['required', 'exists:contacts,id'],
+            'contact_id' => [$authContact ? 'nullable' : 'required', 'exists:contacts,id'],
             'responses' => ['required', 'array', 'min:1', 'max:100'],
             'responses.*.client_uuid' => ['required', 'uuid'],
             'responses.*.occurrence_id' => ['required', 'integer'],
@@ -34,8 +36,9 @@ class CareTaskResponseController extends Controller
         ]);
 
         $tenantId = (int) app('currentTenantId');
+        $contactId = $authContact?->id ?? (int) $data['contact_id'];
 
-        $plan = CarePlan::where('contact_id', $data['contact_id'])
+        $plan = CarePlan::where('contact_id', $contactId)
             ->where('status', 'active')
             ->first();
 

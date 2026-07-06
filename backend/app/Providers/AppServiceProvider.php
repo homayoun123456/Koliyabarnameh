@@ -66,5 +66,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('referral', fn (Request $request) => Limit::perMinute(30)->by('ref:' . $request->ip()));
+
+        // فاز ۱۲ — ضد brute-force ورود OTP
+        RateLimiter::for('otp', fn (Request $request) => Limit::perMinute(5)
+            ->by('otp:' . $request->ip() . ':' . (string) $request->input('phone')));
     }
 }
