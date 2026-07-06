@@ -1,0 +1,15 @@
+{
+  "@@locale": "tr",
+  "appTitle": "Bakım Planım",
+  "todayTasks": "Bugünkü görevleriniz",
+  "logUrineTitle": "İdrar kaydı",
+  "todayTotal": "Bugünkü toplam",
+  "volumeMl": "Miktar (ml)",
+  "hasBlood": "İdrarda kan",
+  "hasBurning": "Yanma hissi",
+  "painLevel": "Ağrı düzeyi (0–10)",
+  "save": "Kaydet",
+  "savedOffline": "Kaydedildi — bağlantı gelince gönderilecek",
+  "inviteFriends": "Arkadaşlarını davet et",
+  "yourPoints": "Puanlarınız"
+}

@@ -1,0 +1,31 @@
+services:
+  app:
+    build: .
+    volumes: [".:/var/www/html"]
+    depends_on: [postgres, redis, minio]
+    environment:
+      PHP_MEMORY_LIMIT: 512M
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: carepath
+      POSTGRES_USER: carepath
+      POSTGRES_PASSWORD: secret
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7-alpine
+    volumes: ["redisdata:/data"]
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: carepath
+      MINIO_ROOT_PASSWORD: secret-change-me
+    volumes: ["miniodata:/data"]
+    ports: ["9000:9000", "9001:9001"]
+  horizon:
+    build: .
+    command: php artisan horizon
+    depends_on: [redis, postgres]
+volumes: { pgdata: {}, redisdata: {}, miniodata: {} }

@@ -1,0 +1,35 @@
+name: carepath_patient
+description: اپ بیمار CarePath — چندزبانه و آفلاین‌محور (Post-ESWL care)
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  flutter_riverpod: ^2.5.1
+  dio: ^5.4.0
+  drift: ^2.16.0            # SQLite آفلاین
+  sqlite3_flutter_libs: ^0.5.20
+  path_provider: ^2.1.2
+  path: ^1.9.0
+  uuid: ^4.3.3              # client_uuid برای sync idempotent
+  flutter_local_notifications: ^17.0.0
+  connectivity_plus: ^6.0.1
+  shared_preferences: ^2.2.2
+  image_picker: ^1.0.7      # عکس سنگ
+
+dev_dependencies:
+  drift_dev: ^2.16.0
+  build_runner: ^2.4.8
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  generate: true   # فعال‌سازی l10n از فایل‌های ARB

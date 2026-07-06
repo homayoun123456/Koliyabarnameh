@@ -1,0 +1,15 @@
+{
+  "@@locale": "fa",
+  "appTitle": "برنامه مراقبت من",
+  "todayTasks": "کارهای امروز شما",
+  "logUrineTitle": "ثبت ادرار",
+  "todayTotal": "مجموع امروز",
+  "volumeMl": "حجم (میلی‌لیتر)",
+  "hasBlood": "وجود خون در ادرار",
+  "hasBurning": "سوزش هنگام ادرار",
+  "painLevel": "شدت درد (۰ تا ۱۰)",
+  "save": "ثبت",
+  "savedOffline": "ذخیره شد — با اتصال اینترنت ارسال می‌شود",
+  "inviteFriends": "دعوت از دوستان",
+  "yourPoints": "امتیاز شما"
+}

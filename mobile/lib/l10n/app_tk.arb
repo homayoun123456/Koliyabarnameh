@@ -1,0 +1,15 @@
+{
+  "@@locale": "tk",
+  "appTitle": "Meniň ideg meýilnamam",
+  "todayTasks": "Şu günki wezipeleriňiz",
+  "logUrineTitle": "Peşew bellige almak",
+  "todayTotal": "Şu günki jemi",
+  "volumeMl": "Mukdar (ml)",
+  "hasBlood": "Peşewde gan",
+  "hasBurning": "Ýanma duýgusy",
+  "painLevel": "Agyry derejesi (0–10)",
+  "save": "Ýatda sakla",
+  "savedOffline": "Ýatda saklandy — internet gelende iberiler",
+  "inviteFriends": "Dostlaryňy çagyr",
+  "yourPoints": "Ballaryňyz"
+}

@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "appTitle": "My Care Plan",
+  "todayTasks": "Your tasks for today",
+  "logUrineTitle": "Log urination",
+  "todayTotal": "Today's total",
+  "volumeMl": "Volume (ml)",
+  "hasBlood": "Blood in urine",
+  "hasBurning": "Burning sensation",
+  "painLevel": "Pain level (0–10)",
+  "save": "Save",
+  "savedOffline": "Saved — will sync when online",
+  "inviteFriends": "Invite friends",
+  "yourPoints": "Your points"
+}

@@ -1,0 +1,15 @@
+{
+  "@@locale": "ar",
+  "appTitle": "خطة رعايتي",
+  "todayTasks": "مهامك اليوم",
+  "logUrineTitle": "تسجيل التبول",
+  "todayTotal": "مجموع اليوم",
+  "volumeMl": "الكمية (مل)",
+  "hasBlood": "دم في البول",
+  "hasBurning": "حرقان عند التبول",
+  "painLevel": "شدة الألم (٠–١٠)",
+  "save": "حفظ",
+  "savedOffline": "تم الحفظ — سيُرسل عند توفر الإنترنت",
+  "inviteFriends": "ادعُ أصدقاءك",
+  "yourPoints": "نقاطك"
+}

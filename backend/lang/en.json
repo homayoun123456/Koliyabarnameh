@@ -1,0 +1,9 @@
+{
+  "survey.title": "Treatment Survey",
+  "survey.rating_question": "Overall, how satisfied are you with your treatment?",
+  "survey.feedback_placeholder": "Write your feedback...",
+  "survey.submit": "Submit",
+  "survey.thanks": "Thank you for your time.",
+  "survey.review_invite": "If you wish, share your experience publicly:",
+  "survey.review_button": "Leave a public review"
+}

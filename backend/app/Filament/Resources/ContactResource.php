@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Resources;
+
+use App\Models\Contact;
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Table;
+
+/**
+ * مدیریت مخاطب/بیمار — شامل تیک فردی «پاداش نقدی» با سه حالت:
+ * پیروی از تنظیم سراسری | فعال برای این کاربر | غیرفعال برای این کاربر
+ */
+class ContactResource extends Resource
+{
+    protected static ?string $model = Contact::class;
+    protected static ?string $navigationIcon = 'heroicon-o-users';
+    protected static ?string $modelLabel = 'بیمار/مخاطب';
+    protected static ?string $pluralModelLabel = 'بیماران و مخاطبین';
+
+    public static function form(Form $form): Form
+    {
+        return $form->schema([
+            Forms\Components\TextInput::make('first_name')->label('نام'),
+            Forms\Components\TextInput::make('last_name')->label('نام خانوادگی'),
+            Forms\Components\TextInput::make('phone')->label('موبایل')->tel(),
+            Forms\Components\TextInput::make('email')->label('ایمیل')->email(),
+            Forms\Components\Select::make('locale')->label('زبان ترجیحی')
+                ->options(['fa' => 'فارسی', 'tr' => 'Türkçe', 'en' => 'English', 'ar' => 'العربية', 'tk' => 'Türkmen'])
+                ->placeholder('پیش‌فرض مرکز'),
+            Forms\Components\Select::make('type')->label('نوع')
+                ->options(['lead' => 'لید', 'patient' => 'بیمار', 'customer' => 'مشتری', 'subscriber' => 'مشترک اپ', 'companion' => 'همراه']),
+
+            Forms\Components\Select::make('cash_rewards_enabled')
+                ->label('پاداش نقدی/کیف پول برای این کاربر')
+                ->options([null => 'پیروی از تنظیم سراسری مرکز', 1 => 'فعال (اختصاصی)', 0 => 'غیرفعال (اختصاصی)'])
+                ->placeholder('پیروی از تنظیم سراسری مرکز')
+                ->helperText('حالت اختصاصی، تنظیم سراسری tenant را برای همین کاربر override می‌کند.'),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('first_name')->label('نام')->searchable(),
+                Tables\Columns\TextColumn::make('last_name')->label('نام خانوادگی')->searchable(),
+                Tables\Columns\TextColumn::make('phone')->label('موبایل')->searchable(),
+                Tables\Columns\TextColumn::make('type')->label('نوع')->badge(),
+                Tables\Columns\TextColumn::make('points_balance')->label('امتیاز'),
+                Tables\Columns\IconColumn::make('cash_rewards_enabled')->label('نقدی')
+                    ->icon(fn ($state) => match ($state) {
+                        true => 'heroicon-o-check-circle',
+                        false => 'heroicon-o-x-circle',
+                        default => 'heroicon-o-minus-circle',
+                    }),
+            ])
+            ->filters([
+                Tables\Filters\SelectFilter::make('type')->label('نوع'),
+                Tables\Filters\SelectFilter::make('locale')->label('زبان'),
+            ]);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => \Filament\Resources\Pages\ListRecords::route('/'),
+        ];
+    }
+}
