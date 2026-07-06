@@ -21,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
             \App\Services\AI\Contracts\AiDriver::class,
             fn () => match (config('ai.driver')) {
                 'anthropic' => new \App\Services\AI\Drivers\AnthropicDriver(),
+                'openai' => new \App\Services\AI\Drivers\OpenAiDriver(),
                 default => new \App\Services\AI\Drivers\NullDriver(),
             },
         );
