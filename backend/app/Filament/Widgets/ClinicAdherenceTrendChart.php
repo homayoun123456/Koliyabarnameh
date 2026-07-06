@@ -11,7 +11,10 @@ use Illuminate\Support\Facades\DB;
 /** فاز ۱۵ — روند ۳۰ روزه میانگین پایبندی و حجم ادرار کل کلینیک */
 class ClinicAdherenceTrendChart extends ChartWidget
 {
-    protected static ?string $heading = 'روند ۳۰ روزه کلینیک: پایبندی و حجم ادرار';
+    public function getHeading(): string
+    {
+        return __('روند ۳۰ روزه کلینیک: پایبندی و حجم ادرار');
+    }
 
     protected static ?int $sort = 2;
 
@@ -32,13 +35,13 @@ class ClinicAdherenceTrendChart extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'میانگین پایبندی (%)',
+                    'label' => __('میانگین پایبندی (%)'),
                     'data' => $rows->map(fn ($r) => round((float) $r->avg_adherence, 1)),
                     'borderColor' => '#6366f1',
                     'yAxisID' => 'percent',
                 ],
                 [
-                    'label' => 'میانگین ادرار (ml)',
+                    'label' => __('میانگین ادرار (ml)'),
                     'data' => $rows->map(fn ($r) => (int) $r->avg_urine),
                     'borderColor' => '#0d9488',
                 ],

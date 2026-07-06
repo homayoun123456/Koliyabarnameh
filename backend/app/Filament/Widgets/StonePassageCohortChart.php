@@ -14,7 +14,10 @@ use Filament\Widgets\ChartWidget;
  */
 class StonePassageCohortChart extends ChartWidget
 {
-    protected static ?string $heading = 'Cohort دفع سنگ — هفته بعد از ESWL';
+    public function getHeading(): string
+    {
+        return __('Cohort دفع سنگ — هفته بعد از ESWL');
+    }
 
     protected static ?int $sort = 3;
 
@@ -40,7 +43,7 @@ class StonePassageCohortChart extends ChartWidget
 
         return [
             'datasets' => [[
-                'label' => 'تعداد بیماران با اولین دفع سنگ',
+                'label' => __('تعداد بیماران با اولین دفع سنگ'),
                 'data' => array_values($buckets),
                 'backgroundColor' => '#0d9488',
             ]],

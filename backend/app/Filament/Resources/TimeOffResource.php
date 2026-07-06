@@ -17,8 +17,14 @@ class TimeOffResource extends SchedulingResource
 {
     protected static ?string $model = TimeOff::class;
     protected static ?string $navigationIcon = 'heroicon-o-no-symbol';
-    protected static ?string $modelLabel = 'مرخصی/بلاک';
-    protected static ?string $pluralModelLabel = 'مرخصی و بلاک بازه‌ای';
+    public static function getModelLabel(): string
+    {
+        return __('مرخصی/بلاک');
+    }
+    public static function getPluralModelLabel(): string
+    {
+        return __('مرخصی و بلاک بازه‌ای');
+    }
     protected static ?int $navigationSort = 5;
 
     public const TYPES = [
@@ -32,14 +38,14 @@ class TimeOffResource extends SchedulingResource
     {
         return $form->schema([
             Forms\Components\Select::make('doctor_id')
-                ->label('پزشک')
+                ->label(__('پزشک'))
                 ->options(fn () => Doctor::pluck('name', 'id'))
                 ->required(),
-            Forms\Components\Select::make('type')->label('نوع')->options(self::TYPES)->default('vacation')->required(),
-            Forms\Components\DateTimePicker::make('starts_at')->label('از')->seconds(false)->required(),
-            Forms\Components\DateTimePicker::make('ends_at')->label('تا')->seconds(false)->required()
+            Forms\Components\Select::make('type')->label(__('نوع'))->options(self::TYPES)->default('vacation')->required(),
+            Forms\Components\DateTimePicker::make('starts_at')->label(__('از'))->seconds(false)->required(),
+            Forms\Components\DateTimePicker::make('ends_at')->label(__('تا'))->seconds(false)->required()
                 ->after('starts_at'),
-            Forms\Components\TextInput::make('reason')->label('دلیل (اختیاری)'),
+            Forms\Components\TextInput::make('reason')->label(__('دلیل (اختیاری)')),
         ]);
     }
 
@@ -47,12 +53,12 @@ class TimeOffResource extends SchedulingResource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('doctor.name')->label('پزشک'),
-                Tables\Columns\TextColumn::make('type')->label('نوع')
+                Tables\Columns\TextColumn::make('doctor.name')->label(__('پزشک')),
+                Tables\Columns\TextColumn::make('type')->label(__('نوع'))
                     ->formatStateUsing(fn ($state) => self::TYPES[$state] ?? $state)->badge(),
-                Tables\Columns\TextColumn::make('starts_at')->label('از')->dateTime('Y-m-d H:i'),
-                Tables\Columns\TextColumn::make('ends_at')->label('تا')->dateTime('Y-m-d H:i'),
-                Tables\Columns\TextColumn::make('reason')->label('دلیل')->limit(30),
+                Tables\Columns\TextColumn::make('starts_at')->label(__('از'))->dateTime('Y-m-d H:i'),
+                Tables\Columns\TextColumn::make('ends_at')->label(__('تا'))->dateTime('Y-m-d H:i'),
+                Tables\Columns\TextColumn::make('reason')->label(__('دلیل'))->limit(30),
             ])
             ->defaultSort('starts_at', 'desc');
     }

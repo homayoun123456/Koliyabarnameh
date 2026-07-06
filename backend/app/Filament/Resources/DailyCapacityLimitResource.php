@@ -17,32 +17,38 @@ class DailyCapacityLimitResource extends SchedulingResource
 {
     protected static ?string $model = DailyCapacityLimit::class;
     protected static ?string $navigationIcon = 'heroicon-o-scale';
-    protected static ?string $modelLabel = 'سقف روزانه ویزیت';
-    protected static ?string $pluralModelLabel = 'سقف روزانه ویزیت';
+    public static function getModelLabel(): string
+    {
+        return __('سقف روزانه ویزیت');
+    }
+    public static function getPluralModelLabel(): string
+    {
+        return __('سقف روزانه ویزیت');
+    }
     protected static ?int $navigationSort = 4;
 
     public static function form(Form $form): Form
     {
         return $form->schema([
             Forms\Components\Select::make('doctor_id')
-                ->label('پزشک')
+                ->label(__('پزشک'))
                 ->options(fn () => Doctor::pluck('name', 'id'))
                 ->required(),
             Forms\Components\TextInput::make('max_visits_per_day')
-                ->label('حداکثر ویزیت در روز')
+                ->label(__('حداکثر ویزیت در روز'))
                 ->numeric()->minValue(1)->maxValue(200)->required(),
-            Forms\Components\DatePicker::make('effective_from')->label('اجرا از تاریخ')->required(),
-            Forms\Components\DatePicker::make('effective_to')->label('تا تاریخ (خالی = نامحدود)'),
+            Forms\Components\DatePicker::make('effective_from')->label(__('اجرا از تاریخ'))->required(),
+            Forms\Components\DatePicker::make('effective_to')->label(__('تا تاریخ (خالی = نامحدود)')),
         ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table->columns([
-            Tables\Columns\TextColumn::make('doctor.name')->label('پزشک'),
-            Tables\Columns\TextColumn::make('max_visits_per_day')->label('سقف روزانه'),
-            Tables\Columns\TextColumn::make('effective_from')->label('از')->date(),
-            Tables\Columns\TextColumn::make('effective_to')->label('تا')->date()->placeholder('نامحدود'),
+            Tables\Columns\TextColumn::make('doctor.name')->label(__('پزشک')),
+            Tables\Columns\TextColumn::make('max_visits_per_day')->label(__('سقف روزانه')),
+            Tables\Columns\TextColumn::make('effective_from')->label(__('از'))->date(),
+            Tables\Columns\TextColumn::make('effective_to')->label(__('تا'))->date()->placeholder(__('نامحدود')),
         ]);
     }
 

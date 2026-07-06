@@ -28,57 +28,66 @@ class PatientSegmentResource extends Resource
 
     protected static ?string $model = PatientSegment::class;
     protected static ?string $navigationIcon = 'heroicon-o-funnel';
-    protected static ?string $navigationGroup = 'کمپین و سگمنت';
-    protected static ?string $modelLabel = 'سگمنت بیماران';
-    protected static ?string $pluralModelLabel = 'سگمنت‌های بیماران';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('کمپین و سگمنت');
+    }
+    public static function getModelLabel(): string
+    {
+        return __('سگمنت بیماران');
+    }
+    public static function getPluralModelLabel(): string
+    {
+        return __('سگمنت‌های بیماران');
+    }
     protected static ?int $navigationSort = 1;
 
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\TextInput::make('name')->label('نام سگمنت')->required(),
-            Forms\Components\Textarea::make('description')->label('توضیح')->rows(2),
+            Forms\Components\TextInput::make('name')->label(__('نام سگمنت'))->required(),
+            Forms\Components\Textarea::make('description')->label(__('توضیح'))->rows(2),
 
             Forms\Components\Section::make('معیارها')
-                ->description('فقط معیارهای پرشده اعمال می‌شوند؛ ترکیب معیارها یعنی AND.')
+                ->description(__('فقط معیارهای پرشده اعمال می‌شوند؛ ترکیب معیارها یعنی AND.'))
                 ->schema([
-                    Forms\Components\Select::make('criteria_json.locale')->label('زبان بیمار')
+                    Forms\Components\Select::make('criteria_json.locale')->label(__('زبان بیمار'))
                         ->options(['fa' => 'فارسی', 'tr' => 'Türkçe', 'en' => 'English', 'ar' => 'العربية', 'tk' => 'Türkmen'])
                         ->live()->nullable(),
-                    Forms\Components\TextInput::make('criteria_json.country_code')->label('کد کشور (IR/TR/IQ...)')
+                    Forms\Components\TextInput::make('criteria_json.country_code')->label(__('کد کشور (IR/TR/IQ...)'))
                         ->maxLength(2)->live(onBlur: true)->nullable(),
-                    Forms\Components\TextInput::make('criteria_json.city')->label('شهر')->live(onBlur: true)->nullable(),
-                    Forms\Components\Select::make('criteria_json.type')->label('نوع مخاطب')
+                    Forms\Components\TextInput::make('criteria_json.city')->label(__('شهر'))->live(onBlur: true)->nullable(),
+                    Forms\Components\Select::make('criteria_json.type')->label(__('نوع مخاطب'))
                         ->options(['lead' => 'لید', 'patient' => 'بیمار', 'customer' => 'مشتری', 'subscriber' => 'مشترک اپ'])
                         ->live()->nullable(),
-                    Forms\Components\TextInput::make('criteria_json.tag')->label('تگ')->live(onBlur: true)->nullable(),
-                    Forms\Components\TextInput::make('criteria_json.min_points')->label('حداقل امتیاز')
+                    Forms\Components\TextInput::make('criteria_json.tag')->label(__('تگ'))->live(onBlur: true)->nullable(),
+                    Forms\Components\TextInput::make('criteria_json.min_points')->label(__('حداقل امتیاز'))
                         ->numeric()->live(onBlur: true)->nullable(),
 
                     Forms\Components\Toggle::make('criteria_json.has_active_care_plan')
-                        ->label('برنامه مراقبت فعال دارد')->live()
+                        ->label(__('برنامه مراقبت فعال دارد'))->live()
                         ->dehydrateStateUsing(fn ($state) => $state ? true : null),
 
                     Forms\Components\Fieldset::make('روزِ بعد از ESWL')->schema([
                         Forms\Components\TextInput::make('criteria_json.days_after_eswl.between.0')
-                            ->label('از روز')->numeric()->live(onBlur: true)->nullable(),
+                            ->label(__('از روز'))->numeric()->live(onBlur: true)->nullable(),
                         Forms\Components\TextInput::make('criteria_json.days_after_eswl.between.1')
-                            ->label('تا روز')->numeric()->live(onBlur: true)->nullable(),
+                            ->label(__('تا روز'))->numeric()->live(onBlur: true)->nullable(),
                     ]),
 
                     Forms\Components\TextInput::make('criteria_json.urine_kpi_yesterday.lt')
-                        ->label('KPI ادرار دیروز کمتر از (ml)')
+                        ->label(__('KPI ادرار دیروز کمتر از (ml)'))
                         ->numeric()->live(onBlur: true)->nullable(),
                     Forms\Components\TextInput::make('criteria_json.adherence_yesterday.lt')
-                        ->label('پایبندی دیروز کمتر از (%)')
+                        ->label(__('پایبندی دیروز کمتر از (%)'))
                         ->numeric()->live(onBlur: true)->nullable(),
                     Forms\Components\TextInput::make('criteria_json.no_stone_photo_days')
-                        ->label('X روز بدون عکس سنگ')
+                        ->label(__('X روز بدون عکس سنگ'))
                         ->numeric()->live(onBlur: true)->nullable(),
                 ])->columns(2),
 
             Forms\Components\Placeholder::make('preview_count')
-                ->label('پیش‌نمایش تعداد اعضای سگمنت')
+                ->label(__('پیش‌نمایش تعداد اعضای سگمنت'))
                 ->content(function (Get $get): string {
                     $criteria = static::cleanCriteria($get('criteria_json') ?? []);
 
@@ -117,11 +126,11 @@ class PatientSegmentResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('نام')->searchable(),
-                Tables\Columns\TextColumn::make('members_count')->label('اعضا (الان)')
+                Tables\Columns\TextColumn::make('name')->label(__('نام'))->searchable(),
+                Tables\Columns\TextColumn::make('members_count')->label(__('اعضا (الان)'))
                     ->state(fn (PatientSegment $record) => app(SegmentQueryBuilder::class)
                         ->count($record->criteria_json ?? [])),
-                Tables\Columns\TextColumn::make('created_at')->label('ساخت')->date(),
+                Tables\Columns\TextColumn::make('created_at')->label(__('ساخت'))->date(),
             ])
             ->actions([Tables\Actions\EditAction::make()]);
     }

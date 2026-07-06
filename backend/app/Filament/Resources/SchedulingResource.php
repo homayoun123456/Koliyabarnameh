@@ -14,5 +14,8 @@ abstract class SchedulingResource extends Resource
 
     protected static string $panelPermission = 'manage_scheduling';
 
-    protected static ?string $navigationGroup = 'زمان‌بندی ویزیت';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('زمان‌بندی ویزیت');
+    }
 }

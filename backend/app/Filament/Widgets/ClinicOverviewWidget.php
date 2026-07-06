@@ -27,12 +27,12 @@ class ClinicOverviewWidget extends BaseWidget
             ->whereDate('starts_at', today())->count();
 
         return [
-            Stat::make('برنامه‌های مراقبت فعال', $activePlans),
-            Stat::make('KPI ادرار دیروز — محقق‌نشده', $kpiMissed)
+            Stat::make(__('برنامه‌های مراقبت فعال'), $activePlans),
+            Stat::make(__('KPI ادرار دیروز — محقق‌نشده'), $kpiMissed)
                 ->color($kpiMissed > 0 ? 'warning' : 'success'),
-            Stat::make('هشدارهای باز پرریسک', $openCritical)
+            Stat::make(__('هشدارهای باز پرریسک'), $openCritical)
                 ->color($openCritical > 0 ? 'danger' : 'success'),
-            Stat::make('ویزیت‌های امروز', $todayVisits),
+            Stat::make(__('ویزیت‌های امروز'), $todayVisits),
         ];
     }
 }

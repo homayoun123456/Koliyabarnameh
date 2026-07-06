@@ -15,7 +15,10 @@ class PatientUrineKpiChart extends ChartWidget
 {
     public ?int $contactId = null;
 
-    protected static ?string $heading = 'روند ۳۰ روزه حجم ادرار و پایبندی';
+    public function getHeading(): string
+    {
+        return __('روند ۳۰ روزه حجم ادرار و پایبندی');
+    }
 
     protected int|string|array $columnSpan = 'full';
 
@@ -31,21 +34,21 @@ class PatientUrineKpiChart extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'حجم ادرار (ml)',
+                    'label' => __('حجم ادرار (ml)'),
                     'data' => $snapshots->pluck('urine_output_total_ml'),
                     'borderColor' => '#0d9488',
                     'backgroundColor' => 'rgba(13,148,136,.15)',
                     'fill' => true,
                 ],
                 [
-                    'label' => 'هدف (ml)',
+                    'label' => __('هدف (ml)'),
                     'data' => $snapshots->pluck('urine_output_target_ml'),
                     'borderColor' => '#f59e0b',
                     'borderDash' => [6, 4],
                     'pointRadius' => 0,
                 ],
                 [
-                    'label' => 'پایبندی (%)',
+                    'label' => __('پایبندی (%)'),
                     'data' => $snapshots->pluck('adherence_percent'),
                     'borderColor' => '#6366f1',
                     'yAxisID' => 'percent',

@@ -23,40 +23,49 @@ class BroadcastResource extends Resource
 
     protected static ?string $model = Broadcast::class;
     protected static ?string $navigationIcon = 'heroicon-o-megaphone';
-    protected static ?string $navigationGroup = 'کمپین و سگمنت';
-    protected static ?string $modelLabel = 'کمپین';
-    protected static ?string $pluralModelLabel = 'کمپین‌های گروهی';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('کمپین و سگمنت');
+    }
+    public static function getModelLabel(): string
+    {
+        return __('کمپین');
+    }
+    public static function getPluralModelLabel(): string
+    {
+        return __('کمپین‌های گروهی');
+    }
     protected static ?int $navigationSort = 2;
 
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\TextInput::make('title')->label('عنوان')->required(),
-            Forms\Components\Textarea::make('body')->label('متن پیام')->rows(4)->required(),
+            Forms\Components\TextInput::make('title')->label(__('عنوان'))->required(),
+            Forms\Components\Textarea::make('body')->label(__('متن پیام'))->rows(4)->required(),
 
             Forms\Components\Select::make('segment_id')
-                ->label('سگمنت گیرندگان')
+                ->label(__('سگمنت گیرندگان'))
                 ->options(fn () => PatientSegment::pluck('name', 'id'))
                 ->required()
-                ->helperText('سگمنت را در بخش «سگمنت‌های بیماران» بسازید.'),
+                ->helperText(__('سگمنت را در بخش «سگمنت‌های بیماران» بسازید.')),
 
-            Forms\Components\Select::make('channel')->label('کانال')
+            Forms\Components\Select::make('channel')->label(__('کانال'))
                 ->options(['sms' => 'پیامک', 'whatsapp' => 'واتس‌اپ', 'email' => 'ایمیل', 'push' => 'push اپ', 'inapp' => 'داخل اپ'])
                 ->default('sms')->required(),
 
-            Forms\Components\Select::make('language_mode')->label('حالت زبان')
+            Forms\Components\Select::make('language_mode')->label(__('حالت زبان'))
                 ->options([
                     'per_recipient' => 'به زبان هر گیرنده (با ترجمه‌های ثبت‌شده)',
                     'fixed' => 'متن ثابت برای همه',
                 ])
                 ->default('per_recipient')->live()->required(),
 
-            Forms\Components\Select::make('fixed_locale')->label('زبان متن ثابت')
+            Forms\Components\Select::make('fixed_locale')->label(__('زبان متن ثابت'))
                 ->options(['fa' => 'فارسی', 'tr' => 'Türkçe', 'en' => 'English', 'ar' => 'العربية', 'tk' => 'Türkmen'])
                 ->visible(fn (Forms\Get $get) => $get('language_mode') === 'fixed'),
 
             Forms\Components\DateTimePicker::make('scheduled_at')
-                ->label('زمان ارسال (خالی = ذخیره به‌صورت پیش‌نویس)')
+                ->label(__('زمان ارسال (خالی = ذخیره به‌صورت پیش‌نویس)'))
                 ->seconds(false),
         ])->columns(1);
     }
@@ -65,21 +74,21 @@ class BroadcastResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')->label('عنوان')->searchable(),
-                Tables\Columns\TextColumn::make('segment.name')->label('سگمنت'),
-                Tables\Columns\TextColumn::make('channel')->label('کانال')->badge(),
-                Tables\Columns\TextColumn::make('status')->label('وضعیت')->badge()
+                Tables\Columns\TextColumn::make('title')->label(__('عنوان'))->searchable(),
+                Tables\Columns\TextColumn::make('segment.name')->label(__('سگمنت')),
+                Tables\Columns\TextColumn::make('channel')->label(__('کانال'))->badge(),
+                Tables\Columns\TextColumn::make('status')->label(__('وضعیت'))->badge()
                     ->color(fn (string $state) => match ($state) {
                         'draft' => 'gray', 'scheduled' => 'info', 'sending' => 'warning',
                         'sent' => 'success', default => 'danger',
                     }),
-                Tables\Columns\TextColumn::make('scheduled_at')->label('زمان‌بندی')->dateTime('Y-m-d H:i'),
-                Tables\Columns\TextColumn::make('recipients_count')->label('گیرندگان')
+                Tables\Columns\TextColumn::make('scheduled_at')->label(__('زمان‌بندی'))->dateTime('Y-m-d H:i'),
+                Tables\Columns\TextColumn::make('recipients_count')->label(__('گیرندگان'))
                     ->counts('recipients'),
             ])
             ->actions([
                 Tables\Actions\Action::make('send_now')
-                    ->label('ارسال الان')
+                    ->label(__('ارسال الان'))
                     ->icon('heroicon-o-paper-airplane')
                     ->requiresConfirmation()
                     ->visible(fn (Broadcast $record) => in_array($record->status, ['draft', 'scheduled'], true))

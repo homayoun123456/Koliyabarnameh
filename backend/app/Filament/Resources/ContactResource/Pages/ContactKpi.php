@@ -26,7 +26,7 @@ class ContactKpi extends Page
     {
         return [
             \Filament\Actions\Action::make('export_pdf')
-                ->label('دانلود گزارش ۹۰ روزه (PDF)')
+                ->label(__('دانلود گزارش ۹۰ روزه (PDF)'))
                 ->icon('heroicon-o-arrow-down-tray')
                 ->visible(fn () => $this->latestPlan() !== null)
                 ->action(function () {

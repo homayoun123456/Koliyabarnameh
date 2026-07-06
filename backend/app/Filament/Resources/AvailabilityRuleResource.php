@@ -18,8 +18,14 @@ class AvailabilityRuleResource extends SchedulingResource
 {
     protected static ?string $model = AvailabilityRule::class;
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
-    protected static ?string $modelLabel = 'قالب هفتگی حضور';
-    protected static ?string $pluralModelLabel = 'قالب هفتگی حضور';
+    public static function getModelLabel(): string
+    {
+        return __('قالب هفتگی حضور');
+    }
+    public static function getPluralModelLabel(): string
+    {
+        return __('قالب هفتگی حضور');
+    }
     protected static ?int $navigationSort = 3;
 
     /** weekday مطابق ISO کد موجود: 0=یکشنبه ... 6=شنبه */
@@ -32,26 +38,26 @@ class AvailabilityRuleResource extends SchedulingResource
     {
         return $form->schema([
             Forms\Components\Select::make('doctor_id')
-                ->label('پزشک')
+                ->label(__('پزشک'))
                 ->options(fn () => Doctor::pluck('name', 'id'))
                 ->required(),
             Forms\Components\Select::make('weekday')
-                ->label('روز هفته')
+                ->label(__('روز هفته'))
                 ->options(self::WEEKDAYS)
                 ->required(),
-            Forms\Components\TimePicker::make('start_time')->label('از ساعت')->seconds(false)->required(),
-            Forms\Components\TimePicker::make('end_time')->label('تا ساعت')->seconds(false)->required()
+            Forms\Components\TimePicker::make('start_time')->label(__('از ساعت'))->seconds(false)->required(),
+            Forms\Components\TimePicker::make('end_time')->label(__('تا ساعت'))->seconds(false)->required()
                 ->after('start_time'),
             Forms\Components\Select::make('visit_type_id')
-                ->label('محدود به نوع ویزیت (اختیاری)')
+                ->label(__('محدود به نوع ویزیت (اختیاری)'))
                 ->options(fn () => VisitType::pluck('name', 'id'))
                 ->nullable(),
             Forms\Components\TextInput::make('max_visits')
-                ->label('سقف ویزیت در این بازه (خالی = بدون سقف)')
+                ->label(__('سقف ویزیت در این بازه (خالی = بدون سقف)'))
                 ->numeric()->minValue(1)->nullable(),
-            Forms\Components\DatePicker::make('valid_from')->label('معتبر از تاریخ (اختیاری)'),
-            Forms\Components\DatePicker::make('valid_to')->label('معتبر تا تاریخ (اختیاری)'),
-            Forms\Components\Toggle::make('is_active')->label('فعال')->default(true),
+            Forms\Components\DatePicker::make('valid_from')->label(__('معتبر از تاریخ (اختیاری)')),
+            Forms\Components\DatePicker::make('valid_to')->label(__('معتبر تا تاریخ (اختیاری)')),
+            Forms\Components\Toggle::make('is_active')->label(__('فعال'))->default(true),
         ]);
     }
 
@@ -59,16 +65,16 @@ class AvailabilityRuleResource extends SchedulingResource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('doctor.name')->label('پزشک'),
-                Tables\Columns\TextColumn::make('weekday')->label('روز')
+                Tables\Columns\TextColumn::make('doctor.name')->label(__('پزشک')),
+                Tables\Columns\TextColumn::make('weekday')->label(__('روز'))
                     ->formatStateUsing(fn ($state) => self::WEEKDAYS[(int) $state] ?? $state),
-                Tables\Columns\TextColumn::make('start_time')->label('از'),
-                Tables\Columns\TextColumn::make('end_time')->label('تا'),
-                Tables\Columns\TextColumn::make('max_visits')->label('سقف بازه')->placeholder('—'),
-                Tables\Columns\ToggleColumn::make('is_active')->label('فعال'),
+                Tables\Columns\TextColumn::make('start_time')->label(__('از')),
+                Tables\Columns\TextColumn::make('end_time')->label(__('تا')),
+                Tables\Columns\TextColumn::make('max_visits')->label(__('سقف بازه'))->placeholder('—'),
+                Tables\Columns\ToggleColumn::make('is_active')->label(__('فعال')),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('doctor_id')->label('پزشک')
+                Tables\Filters\SelectFilter::make('doctor_id')->label(__('پزشک'))
                     ->options(fn () => Doctor::pluck('name', 'id')),
             ])
             ->defaultSort('weekday');
