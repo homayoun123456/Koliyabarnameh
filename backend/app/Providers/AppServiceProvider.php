@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,5 +33,17 @@ class AppServiceProvider extends ServiceProvider
         );
     }
 
-    public function boot(): void {}
+    public function boot(): void
+    {
+        // فاز ۱۶ — rate limit ورودی‌های عمومی
+        RateLimiter::for('api', function (Request $request) {
+            $key = $request->attributes->get('api_key')?->id
+                ?? $request->user()?->id
+                ?? $request->ip();
+
+            return Limit::perMinute(120)->by('api:' . $key);
+        });
+
+        RateLimiter::for('referral', fn (Request $request) => Limit::perMinute(30)->by('ref:' . $request->ip()));
+    }
 }

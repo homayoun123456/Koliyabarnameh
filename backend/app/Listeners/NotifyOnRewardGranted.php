@@ -40,10 +40,17 @@ class NotifyOnRewardGranted implements ShouldQueue
 
         $rule = $reward->reward_rule_id ? \App\Models\RewardRule::withoutGlobalScopes()->find($reward->reward_rule_id) : null;
 
-        $this->dispatcher->sendTemplate($referrer, 'reward_granted', 'sms', [
-            'event_label' => QualifyingEvent::from($event->qualifyingEvent)->labelFa(),
-            'gift_days' => $reward->reward_value,
-            'points' => $rule?->points ?? 0,
-        ]);
+        try {
+            $this->dispatcher->sendTemplate($referrer, 'reward_granted', 'sms', [
+                'event_label' => QualifyingEvent::from($event->qualifyingEvent)->labelFa(),
+                'gift_days' => $reward->reward_value,
+                'points' => $rule?->points ?? 0,
+            ]);
+        } catch (\DomainException $e) {
+            // نبود قالب پیام نباید اعطای پاداش (هسته) را بشکند — فقط لاگ
+            logger()->warning('reward_granted notification skipped: ' . $e->getMessage(), [
+                'referral_id' => $referral->id,
+            ]);
+        }
     }
 }

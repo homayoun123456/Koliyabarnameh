@@ -23,12 +23,8 @@ Route::middleware([ResolveTenantFromApiKey::class])->prefix('v1')->group(functio
     Route::get('/contacts/{contact}/referral-code', [\App\Http\Controllers\Api\V1\ReferralCodeController::class, 'show']);
 });
 
-// لندینگ عمومی لینک دعوت (بدون احراز)
-Route::get('/r/{slug}', [\App\Http\Controllers\Public\ReferralController::class, 'land']);
-
-// صفحه عمومی نظرسنجی (بدون احراز — token یکتا)
-Route::get('/s/{token}', [\App\Http\Controllers\Public\SurveyController::class, 'show']);
-Route::post('/s/{token}', [\App\Http\Controllers\Public\SurveyController::class, 'submit']);
+// توجه: لندینگ دعوت /r/{slug} و نظرسنجی /s/{token} به routes/web.php منتقل شدند
+// (فرم Blade به session/CSRF نیاز دارد و لینک عمومی نباید پیشوند /api بگیرد)
 
 // Webhookهای سایت‌ها
 Route::middleware([ResolveTenantFromApiKey::class])->prefix('webhooks')->group(function () {

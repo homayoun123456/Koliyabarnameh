@@ -68,7 +68,9 @@ class ContactResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => \Filament\Resources\Pages\ListRecords::route('/'),
+            'index' => ContactResource\Pages\ListContacts::route('/'),
+            'create' => ContactResource\Pages\CreateContact::route('/create'),
+            'edit' => ContactResource\Pages\EditContact::route('/{record}/edit'),
         ];
     }
 }
